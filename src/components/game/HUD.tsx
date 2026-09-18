@@ -1,17 +1,11 @@
-import React, { useEffect, useState } from 'react';
+// [CODE ADDITION START: HUD with All-Time Best Comparison]
+import React from 'react';
 import { useGameStore } from '../../store/useGameStore';
+import { Trophy } from 'lucide-react';
 
 export const HUD: React.FC = () => {
-  const { score, multiplier, streak, lastHitRating } = useGameStore();
-  const [showRating, setShowRating] = useState(false);
-
-  useEffect(() => {
-    if (lastHitRating) {
-      setShowRating(true);
-      const timer = setTimeout(() => setShowRating(false), 500);
-      return () => clearTimeout(timer);
-    }
-  }, [lastHitRating, score, streak]);
+  const { score, highScore, multiplier, streak, lastHitRating } = useGameStore();
+  const isNewRecord = score > 0 && score >= highScore;
 
   return (
     <div className="absolute inset-0 pointer-events-none z-10 p-8 flex flex-col justify-between">
@@ -30,17 +24,27 @@ export const HUD: React.FC = () => {
                 STREAK: {streak}
               </div>
             )}
+            <div className={`text-xs px-2.5 py-1 border flex items-center gap-1.5 ${
+              isNewRecord 
+                ? 'border-[#FF003C] text-[#FF003C] bg-[#FF003C]/10 animate-pulse' 
+                : 'border-zinc-800 text-zinc-400 bg-black/60'
+            }`}>
+              <Trophy className="w-3 h-3" />
+              <span>BEST: {highScore.toString().padStart(6, '0')}</span>
+              {isNewRecord && <span className="font-bold text-[10px] text-[#00FFcc]">[NEW RECORD]</span>}
+            </div>
           </div>
         </div>
 
         {/* Feedback Alert Area */}
         <div className="flex flex-col items-end">
-          {showRating && (
+          {lastHitRating && (
             <div 
-              className={`text-3xl font-black italic tracking-tighter uppercase transition-transform transform ${
-                lastHitRating === 'PERFECT' ? 'text-[#00FFcc] scale-125' :
-                lastHitRating === 'GOOD' ? 'text-[#E056FD] scale-110' :
-                'text-[#FF003C] scale-100 animate-flicker'
+              key={`${score}-${streak}-${lastHitRating}`}
+              className={`text-3xl font-black italic tracking-tighter uppercase animate-pop-fade ${
+                lastHitRating === 'PERFECT' ? 'text-[#00FFcc]' :
+                lastHitRating === 'GOOD' ? 'text-[#E056FD]' :
+                'text-[#FF003C] animate-flicker'
               }`}
             >
               {lastHitRating}
@@ -51,3 +55,4 @@ export const HUD: React.FC = () => {
     </div>
   );
 };
+// [CODE ADDITION END: HUD with All-Time Best Comparison]

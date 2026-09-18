@@ -45,7 +45,7 @@ export default defineConfig(({ mode }) => {
           globPatterns: ['**/*.{js,css,html,ico,png,svg,mp3,wav,json}'],
           runtimeCaching: [
             {
-              urlPattern: ({ request }: { request: any }) => request.destination === 'document',
+              urlPattern: ({ request }: { request: { destination?: string } }) => request.destination === 'document',
               handler: 'NetworkFirst',
             }
           ]

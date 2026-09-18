@@ -33,10 +33,20 @@
   100% { transform: translateY(100vh); }
 }
 
+@keyframes pop-fade {
+  0% { opacity: 1; transform: scale(1.2); }
+  70% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(0.9); }
+}
+
 .animate-flicker {
   animation: crt-flicker 0.15s infinite alternate;
 }
 
 .animate-scanline {
   animation: scanline 8s linear infinite;
+}
+
+.animate-pop-fade {
+  animation: pop-fade 0.5s ease-out forwards;
 }

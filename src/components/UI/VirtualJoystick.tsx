@@ -1,4 +1,4 @@
-import React, { useRef, useState, useEffect } from 'react';
+import React, { useRef, useState } from 'react';
 import { useInputStore } from '../../store/useInputStore';
 
 /**
@@ -32,8 +32,8 @@ export const VirtualJoystick: React.FC<JoystickProps> = ({
         const centerY = rect.top + radius;
 
         // Calculate relative vector from center
-        let dx = clientX - centerX;
-        let dy = clientY - centerY;
+        const dx = clientX - centerX;
+        const dy = clientY - centerY;
 
         // Distance formula for clamping
         const distance = Math.sqrt(dx * dx + dy * dy);

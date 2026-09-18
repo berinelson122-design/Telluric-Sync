@@ -1,3 +1,4 @@
+// [CODE ADDITION START: MainScene with Pause and Reset Handling]
 import Phaser from 'phaser';
 import { useGameStore } from '../../store/useGameStore';
 import { synthInstance } from '../../audio/AudioSynthesizer';
@@ -13,6 +14,7 @@ export class MainScene extends Phaser.Scene {
   private notes: NoteData[] = [];
   private calibrationLine!: Phaser.GameObjects.Line;
   private reachTimeMs: number = 2000; // time it takes to fall
+  private unsubscribeStore?: () => void;
 
   constructor() {
     super('MainScene');
@@ -39,12 +41,29 @@ export class MainScene extends Phaser.Scene {
     this.input.on('pointerdown', this.handleInput, this);
 
     // Sync callback from Web Audio API
-    synthInstance.onBeatCallback = (audioTimeSec, _beatIndex) => {
-      // AudioTimeSec is audio engine time, we need to map that so Phaser can derive Note Y position
-      // Alternatively, we just map expected "targetTime" in ms
+    synthInstance.onBeatCallback = (audioTimeSec) => {
+      const state = useGameStore.getState();
+      if (!state.isPlaying || state.isPaused) return;
+      
       const targetTimeMs = audioTimeSec * 1000;
       this.spawnNote(targetTimeMs);
     };
+
+    // Clean up notes if game ends or resets
+    this.unsubscribeStore = useGameStore.subscribe((state) => {
+      if (!state.isPlaying) {
+        this.clearAllNotes();
+      }
+    });
+  }
+
+  private clearAllNotes() {
+    for (const note of this.notes) {
+      if (note.rect) {
+        note.rect.destroy();
+      }
+    }
+    this.notes = [];
   }
 
   private createGrid(width: number, height: number) {
@@ -82,7 +101,7 @@ export class MainScene extends Phaser.Scene {
 
   private handleInput() {
     const store = useGameStore.getState();
-    if (!store.isPlaying) return;
+    if (!store.isPlaying || store.isPaused) return;
 
     const currentAudioTime = synthInstance['ctx']?.currentTime ? synthInstance['ctx'].currentTime * 1000 : 0;
     
@@ -162,8 +181,9 @@ export class MainScene extends Phaser.Scene {
     });
   }
 
-  update(_time: number, _delta: number) {
-    if (!useGameStore.getState().isPlaying) return;
+  update() {
+    const store = useGameStore.getState();
+    if (!store.isPlaying || store.isPaused) return;
     
     const currentAudioTime = synthInstance['ctx']?.currentTime ? synthInstance['ctx'].currentTime * 1000 : 0;
     const { height } = this.scale;
@@ -192,4 +212,11 @@ export class MainScene extends Phaser.Scene {
       }
     }
   }
+
+  destroy() {
+    if (this.unsubscribeStore) {
+      this.unsubscribeStore();
+    }
+  }
 }
+// [CODE ADDITION END: MainScene with Pause and Reset Handling]

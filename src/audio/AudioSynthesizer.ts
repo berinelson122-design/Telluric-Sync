@@ -1,6 +1,8 @@
+// [CODE ADDITION START: AudioSynthesizer with Pause/Resume Capability]
 export class AudioSynthesizer {
   private ctx: AudioContext | null = null;
   private isPlaying: boolean = false;
+  private isPaused: boolean = false;
   private nextNoteTime: number = 0;
   private lookAhead: number = 25.0; // ms
   private scheduleAheadTime: number = 0.1; // s
@@ -16,7 +18,8 @@ export class AudioSynthesizer {
 
   public init(bpm: number) {
     if (!this.ctx) {
-      this.ctx = new (window.AudioContext || (window as any).webkitAudioContext)();
+      const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      this.ctx = new AudioCtx();
     }
     if (this.ctx.state === 'suspended') {
       this.ctx.resume();
@@ -35,7 +38,7 @@ export class AudioSynthesizer {
   }
 
   private scheduleNote(beatNumber: number, time: number) {
-    if (!this.ctx) return;
+    if (!this.ctx || this.isPaused) return;
     
     // Only play on quarter notes
     if (beatNumber % 4 === 0) {
@@ -63,7 +66,7 @@ export class AudioSynthesizer {
   }
 
   private scheduler() {
-    if (!this.ctx) return;
+    if (!this.ctx || !this.isPlaying || this.isPaused) return;
     while (this.nextNoteTime < this.ctx.currentTime + this.scheduleAheadTime) {
       this.scheduleNote(this.current16thNote, this.nextNoteTime);
       this.nextNote();
@@ -75,16 +78,40 @@ export class AudioSynthesizer {
     this.init(bpm);
     if (!this.ctx) return;
     
-    if (this.isPlaying) return;
-    
     this.isPlaying = true;
+    this.isPaused = false;
     this.current16thNote = 0;
     this.nextNoteTime = this.ctx.currentTime + 0.05;
     this.scheduler();
   }
 
+  public pause() {
+    if (!this.isPlaying || this.isPaused) return;
+    this.isPaused = true;
+    if (this.timerID !== null) {
+      window.clearTimeout(this.timerID);
+      this.timerID = null;
+    }
+    if (this.ctx && this.ctx.state === 'running') {
+      this.ctx.suspend();
+    }
+  }
+
+  public resume() {
+    if (!this.isPlaying || !this.isPaused) return;
+    this.isPaused = false;
+    if (this.ctx) {
+      if (this.ctx.state === 'suspended') {
+        this.ctx.resume();
+      }
+      this.nextNoteTime = this.ctx.currentTime + 0.05;
+      this.scheduler();
+    }
+  }
+
   public stop() {
     this.isPlaying = false;
+    this.isPaused = false;
     if (this.timerID !== null) {
       window.clearTimeout(this.timerID);
       this.timerID = null;
@@ -96,3 +123,4 @@ export class AudioSynthesizer {
 }
 
 export const synthInstance = new AudioSynthesizer();
+// [CODE ADDITION END: AudioSynthesizer with Pause/Resume Capability]
