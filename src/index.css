@@ -1,3 +1,4 @@
+/* [CODE ADDITION START: CRT Distortion, Chromatic Aberration, and Cyber Range Slider Styles] */
 @import "tailwindcss";
 
 @theme {
@@ -18,14 +19,25 @@
   }
 }
 
+/* Screen-Wide CRT Distortion & Chromatic Aberration Filters */
+.crt-distortion-active {
+  filter: contrast(1.15) brightness(1.08) saturate(1.22) drop-shadow(-1.5px 0 0.8px rgba(255, 0, 60, 0.4)) drop-shadow(1.5px 0 0.8px rgba(0, 255, 204, 0.4));
+  transition: filter 0.25s ease-in-out;
+}
+
+/* Custom Cyber Range Input Slider */
+input[type="range"] {
+  accent-color: #FF003C;
+}
+
 /* Animations */
 @keyframes crt-flicker {
   0% { opacity: 0.95; }
   5% { opacity: 0.85; }
   10% { opacity: 0.95; }
   15% { opacity: 1; }
-  50% { opacity: 0.95; }
-  100% { opacity: 1; }
+  50% { opacity: 0.96; }
+  100% { opacity: 0.98; }
 }
 
 @keyframes scanline {
@@ -36,7 +48,19 @@
 @keyframes pop-fade {
   0% { opacity: 1; transform: scale(1.2); }
   70% { opacity: 1; transform: scale(1); }
-  100% { opacity: 0; transform: scale(0.9); }
+  100% { opacity: 0; scale: 0.9; }
+}
+
+@keyframes aberration-pulse {
+  0% {
+    text-shadow: -1px 0 #FF003C, 1px 0 #00FFcc;
+  }
+  50% {
+    text-shadow: -2px 0.5px #FF003C, 2px -0.5px #00FFcc;
+  }
+  100% {
+    text-shadow: -1px 0 #FF003C, 1px 0 #00FFcc;
+  }
 }
 
 .animate-flicker {
@@ -50,3 +74,8 @@
 .animate-pop-fade {
   animation: pop-fade 0.5s ease-out forwards;
 }
+
+.animate-aberration {
+  animation: aberration-pulse 2s ease-in-out infinite;
+}
+/* [CODE ADDITION END: CRT Distortion, Chromatic Aberration, and Cyber Range Slider Styles] */
